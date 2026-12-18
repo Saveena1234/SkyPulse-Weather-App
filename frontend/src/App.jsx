@@ -41,7 +41,7 @@ export default function App() {
     try {
       setData(await api.weather(p))
       if (record) api.addHistory(p).then(loadLists).catch(() => setJavaOk(false))
-    } catch (e) { setErr(e.message === 'Failed to fetch' ? 'Cannot reach the Python weather service (port 8000). Is it running?' : e.message); setData(null) }
+    } catch (e) { setErr(e.message === 'Failed to fetch' ? (api.MODE === 'full' ? 'Cannot reach the Python weather service (port 8000). Is it running?' : 'Cannot reach the weather provider. Check your internet connection.') : e.message); setData(null) }
     finally { setBusy(false) }
   }
   useEffect(() => { loadLists(); pick(DEFAULT, false) }, [])
@@ -128,7 +128,7 @@ export default function App() {
               <ul className="days">{data.daily.map((d, i) => { const [l, e] = wmo(d.code); return (
                 <li key={d.date}><span className="dn">{dayName(d.date, i)}</span><span title={l} aria-label={l}>{e}</span><span className="dim">💧{d.rain}%</span><span>{deg(d.min)} / <b>{deg(d.max)}</b></span></li>) })}</ul></section>
           </>}
-          <footer className="dim">Data: Open-Meteo. Alerts are estimates from forecast data, not official warnings.</footer>
+          <footer className="dim">Data: Open-Meteo. Alerts are estimates from forecast data, not official warnings.{api.MODE === 'browser' && ' Online demo mode: favourites and history are saved in this browser only.'}</footer>
         </main>
       </div>
     </div>
